@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>various | centtrois</title>
+  <meta name="description" content="Various: art, threads and odd creations by Troy von Breitenstein.">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-en-title="various | centtrois" data-fr-title="divers | centtrois">
+
+  <div class="wave" aria-hidden="true">
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../assets/video/wave.mp4" type="video/mp4"></video>
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../assets/video/wave.mp4" type="video/mp4"></video>
+  </div>
+  <script>/* show the exact wave frame from the previous page instantly */try{var s=JSON.parse(sessionStorage.getItem('centtrois-wave'));if(s&&s.frame)document.querySelector('.wave').style.backgroundImage='url('+s.frame+')'}catch(e){}</script>
+
+  <header class="site-header">
+    <a href="../" class="logo" aria-label="centtrois: home"><img src="../assets/img/logo.webp" alt="103"></a>
+    <nav class="nav">
+      <a href="../videos/" data-en="videos" data-fr="vidéos">videos</a>
+      <a href="../airheads/">airheads</a>
+      <a href="./" aria-current="page" data-en="various" data-fr="divers">various</a>
+      <button class="lang-toggle" aria-label="Switch language">FR</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="sr-only">various</h1>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="art" data-en="art" data-fr="art">art</button>
+      <button class="tab" role="tab" data-tab="threads" data-en="threads" data-fr="textiles">threads</button>
+      <button class="tab" role="tab" data-tab="odd" data-en="odd creations" data-fr="créations insolites">odd creations</button>
+    </div>
+
+    <section class="art-section" id="art">
+      <div class="masonry" data-gallery="art"></div>
+    </section>
+
+    <section class="art-section" id="threads" hidden>
+      <div class="masonry" data-gallery="threads"></div>
+    </section>
+
+    <section class="art-section" id="odd" hidden>
+      <div class="masonry" data-gallery="odd"></div>
+    </section>
+  </main>
+
+  <figure class="lightbox" id="lightbox">
+    <button class="close" aria-label="Close">×</button>
+    <div><img alt=""><figcaption></figcaption></div>
+  </figure>
+
+  <footer class="site-footer">
+    <span>© <span data-year></span> centtrois</span>
+    <span>Montréal, Québec</span>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/art.js"></script>
+  <script src="../assets/js/wave.js"></script>
+</body>
+</html>

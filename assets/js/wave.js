@@ -1,0 +1,135 @@
+/* ─────────────────────────────────────────────
+   centtrois.ca: wave background (every page)
+   - Very first page of a visit: starts frozen, slowly ramps up to 18% speed
+   - Each loop: long crossfade so the end melts into the start
+   - Moving between pages: picks up exactly where it left off.
+     Before leaving, we save the current frame + time; the next page shows
+     that frame instantly (tiny inline script right after .wave) and resumes.
+   Tweak the numbers below.
+   ───────────────────────────────────────────── */
+
+(() => {
+  const SPEED = 0.18;        // playback speed (0.18 = 18%)
+  const RAMP_SECONDS = 8;    // first play only: frozen → full speed
+  const FADE_SECONDS = 6;    // loop crossfade length (real seconds)
+  const MIN_RATE = 0.0625;   // slowest speed browsers allow
+  const KEY = 'centtrois-wave';
+
+  const wrap = document.querySelector('.wave');
+  if (!wrap) return;
+  const [a, b] = wrap.querySelectorAll('video');
+  wrap.style.setProperty('--fade', FADE_SECONDS + 's');
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // keep the still frame
+
+  let active = a, idle = b;
+  let ramping = false;
+  let fading = false;
+  let started = false;
+
+  const setRate = (v, r) => { try { v.playbackRate = r; } catch (_) {} };
+  const fadeVideoTime = () => FADE_SECONDS * SPEED;
+
+  function read() {
+    try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (_) { return null; }
+  }
+
+  // ── Save where we are, right before leaving the page ──
+  const canvas = document.createElement('canvas');
+  canvas.width = 192; canvas.height = 144;   // clip's native size: frame is ~10 KB
+  function save() {
+    if (!started) return;
+    const state = { t: active.currentTime, at: Date.now() };
+    try {
+      canvas.getContext('2d').drawImage(active, 0, 0, canvas.width, canvas.height);
+      state.frame = canvas.toDataURL('image/jpeg', 0.8);
+    } catch (_) { /* opened as a file on disk: browsers block this, time is still saved */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  addEventListener('pagehide', save);
+  // also save on click, so the frame is captured before the browser starts unloading
+  document.addEventListener('click', e => { if (e.target.closest('a[href]')) save(); }, true);
+
+  // Where the clip should be now: saved time + however long the page change took
+  function resumeTime(state, duration) {
+    const elapsed = (Date.now() - state.at) / 1000;
+    return (state.t + elapsed * SPEED) % duration;
+  }
+
+  function showNow(v) {
+    v.classList.add('instant', 'on');
+    v.style.zIndex = 1;
+    requestAnimationFrame(() => requestAnimationFrame(() => v.classList.remove('instant')));
+  }
+
+  // ── Very first page: ramp up from frozen ──
+  function firstPlay() {
+    ramping = true;
+    showNow(a);                     // same frame as the embedded still: no flash
+    setRate(a, MIN_RATE);
+    a.play().catch(() => {});
+    const t0 = performance.now();
+    (function ramp(now) {
+      const p = Math.min(1, (now - t0) / (RAMP_SECONDS * 1000));
+      const eased = p * p * (3 - 2 * p);
+      setRate(a, MIN_RATE + (SPEED - MIN_RATE) * eased);
+      if (p < 1) requestAnimationFrame(ramp);
+      else ramping = false;
+    })(t0);
+  }
+
+  // ── Any later page: carry on from the saved spot ──
+  function resume(state) {
+    a.currentTime = resumeTime(state, a.duration);
+    setRate(a, SPEED);
+    a.addEventListener('seeked', () => {
+      a.play().then(() => showNow(a)).catch(() => showNow(a));
+    }, { once: true });
+  }
+
+  // ── Loop crossfade ──
+  function watch() {
+    const d = active.duration;
+    if (d && !fading && !ramping && active.currentTime >= d - fadeVideoTime()) crossfade();
+    requestAnimationFrame(watch);
+  }
+  function crossfade() {
+    fading = true;
+    idle.currentTime = 0;
+    setRate(idle, SPEED);
+    idle.play().catch(() => {});
+    idle.style.zIndex = 2;
+    active.style.zIndex = 1;
+    idle.classList.add('on');
+    const old = active;
+    setTimeout(() => {
+      old.classList.add('instant');
+      old.classList.remove('on');
+      old.pause();
+      old.style.zIndex = 0;
+      requestAnimationFrame(() => old.classList.remove('instant'));
+      fading = false;
+    }, FADE_SECONDS * 1000);
+    [active, idle] = [idle, active];
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    const state = read();
+    if (state && isFinite(state.t)) resume(state); else firstPlay();
+    requestAnimationFrame(watch);
+  }
+  if (a.readyState >= 1) start();
+  else a.addEventListener('loadedmetadata', start, { once: true });
+
+  // Coming back with the browser's back button can restore a frozen page: resync it
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    const state = read();
+    if (!state || !active.duration) return;
+    active.currentTime = resumeTime(state, active.duration);
+    setRate(active, SPEED);
+    active.play().catch(() => {});
+  });
+})();

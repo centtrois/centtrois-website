@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>videos | centtrois</title>
+  <meta name="description" content="Surf montages by Troy von Breitenstein.">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="page-videos" data-en-title="videos | centtrois" data-fr-title="vidéos | centtrois">
+
+  <div class="wave" aria-hidden="true">
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../assets/video/wave.mp4" type="video/mp4"></video>
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../assets/video/wave.mp4" type="video/mp4"></video>
+  </div>
+  <script>/* show the exact wave frame from the previous page instantly */try{var s=JSON.parse(sessionStorage.getItem('centtrois-wave'));if(s&&s.frame)document.querySelector('.wave').style.backgroundImage='url('+s.frame+')'}catch(e){}</script>
+
+  <header class="site-header">
+    <a href="../" class="logo" aria-label="centtrois: home"><img src="../assets/img/logo.webp" alt="103"></a>
+    <nav class="nav">
+      <a href="./" aria-current="page" data-en="videos" data-fr="vidéos">videos</a>
+      <a href="../airheads/">airheads</a>
+      <!-- ON HOLD until art photos are ready: <a href="../various/" data-en="various" data-fr="divers">various</a> -->
+      <button class="lang-toggle" aria-label="Switch language">FR</button>
+    </nav>
+  </header>
+
+  <!-- All videos (tiles) -->
+  <main>
+    <h1 class="sr-only">videos</h1>
+
+    <div class="notice video-status" id="video-status" hidden></div>
+    <div class="video-grid" id="video-grid"></div>
+    <button class="btn load-more" id="grid-more" hidden data-en="load more" data-fr="voir plus">load more</button>
+
+    <p style="margin-top:3rem;text-align:center">
+      <a class="btn" id="channel-link" href="#" target="_blank" rel="noopener" data-en="youtube channel ↗" data-fr="chaîne youtube ↗">youtube channel ↗</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span data-year></span> centtrois</span>
+    <span>Montréal, Québec</span>
+  </footer>
+
+  <!-- Full-screen player -->
+  <div class="viewer" id="viewer" hidden>
+    <div class="feed" id="feed"></div>
+    <button class="viewer-btn viewer-close" id="viewer-close" aria-label="Close">×</button>
+    <div class="viewer-top-right">
+      <button class="viewer-btn" id="mute-btn" aria-label="Mute"></button>
+      <button class="viewer-btn" id="fs-btn" aria-label="Full screen"></button>
+    </div>
+    <div class="viewer-nav">
+      <button class="viewer-btn" id="viewer-prev" aria-label="Previous video">↑</button>
+      <button class="viewer-btn" id="viewer-next" aria-label="Next video">↓</button>
+    </div>
+  </div>
+
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/videos.js"></script>
+  <script src="../assets/js/wave.js"></script>
+</body>
+</html>

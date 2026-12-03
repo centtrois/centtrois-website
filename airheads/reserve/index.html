@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>reserve | airheads | centtrois</title>
+  <meta name="description" content="1-of-1 hand-made inflatable surf mats with original art.">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="page-airheads" data-en-title="airheads | centtrois" data-fr-title="airheads | centtrois">
+
+  <div class="wave" aria-hidden="true">
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../../assets/video/wave.mp4" type="video/mp4"></video>
+    <video muted playsinline preload="auto" disablepictureinpicture><source src="../../assets/video/wave.mp4" type="video/mp4"></video>
+  </div>
+  <script>/* show the exact wave frame from the previous page instantly */try{var s=JSON.parse(sessionStorage.getItem('centtrois-wave'));if(s&&s.frame)document.querySelector('.wave').style.backgroundImage='url('+s.frame+')'}catch(e){}</script>
+
+  <header class="site-header">
+    <a href="../../" class="logo" aria-label="centtrois: home"><img src="../../assets/img/logo.webp" alt="103"></a>
+    <nav class="nav">
+      <button class="lang-toggle" aria-label="Switch language">FR</button>
+    </nav>
+  </header>
+
+  <main class="mat-page reserve-page" id="reserve"></main>
+
+  <footer class="site-footer">
+    <span>© <span data-year></span> centtrois</span>
+    <span>Montréal, Québec</span>
+  </footer>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/mats.js"></script>
+  <script src="../../assets/js/reserve.js"></script>
+  <script src="../../assets/js/wave.js"></script>
+</body>
+</html>
