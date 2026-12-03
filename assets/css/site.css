@@ -20,7 +20,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: #000; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -59,7 +59,8 @@ body::after {
    Keeps playing from where it left off as you move between pages (wave.js).
    The first frame is embedded below so something shows instantly. */
 .wave {
-  position: fixed; inset: 0;
+  position: fixed; top: 0; left: 0;
+  width: 100vw; height: 100vh; height: 100lvh;   /* fill behind phone browser bars too */
   z-index: -1;
   overflow: hidden;
   background: #000 url('../video/wave-poster.jpg') center / cover no-repeat;
@@ -111,7 +112,7 @@ body:not(.page-home) .wave::after {
   position: relative; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem;
-  padding: 1.4rem clamp(1.2rem, 4vw, 3rem);
+  padding: max(1.4rem, env(safe-area-inset-top)) max(clamp(1.2rem, 4vw, 3rem), env(safe-area-inset-right)) 1.4rem max(clamp(1.2rem, 4vw, 3rem), env(safe-area-inset-left));
   text-shadow: 0 1px 10px rgba(0,0,0,.6);
 }
 .logo {

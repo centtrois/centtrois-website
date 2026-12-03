@@ -5,7 +5,7 @@
    ───────────────────────────────────────────── */
 
 .page-home {
-  height: 100vh; height: 100dvh;
+  height: 100vh; height: 100dvh; min-height: 100lvh;
   overflow: hidden;
   background: #000;
 }
