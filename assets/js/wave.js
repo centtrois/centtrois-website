@@ -41,7 +41,12 @@
     if (!started) return;
     const state = { t: frameMode ? vt : active.currentTime, at: Date.now() };
     try {
-      canvas.getContext('2d').drawImage(frameMode ? fcnv : active, 0, 0, canvas.width, canvas.height);
+      const g = canvas.getContext('2d');
+      if (frameMode) {
+        if (!sheetImg) throw 0;
+        const i = Math.min(frameCount - 1, Math.floor(vt * FPS));
+        g.drawImage(sheetImg, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, 0, 0, canvas.width, canvas.height);
+      } else g.drawImage(active, 0, 0, canvas.width, canvas.height);
       const f = canvas.toDataURL('image/jpeg', 0.8);
       if (f.length > 4000) state.frame = f;
     } catch (_) { /* opened as a file on disk: browsers block this, time is still saved */ }
@@ -115,10 +120,11 @@
     [active, idle] = [idle, active];
   }
 
-  // ── Fallback: the browser blocked the video (Brave, Low Power Mode, data saver).
-  // Images can't be blocked, so play the same frames from one image ourselves.
-  const FPS = 15, COLS = 10, FW = 192, FH = 144;
-  let frameMode = false, fcnv = null, vt = 0;
+  // ── Fallback: the browser blocked the video or plays it wrong (Brave, Low Power Mode).
+  // Plays the same frames from one image by sliding a plain CSS background:
+  // no <video>, no <canvas>, so privacy blockers leave it alone.
+  const FPS = 15, COLS = 10, ROWS = 7, FW = 192, FH = 144;
+  let frameMode = false, fcnv = null, vt = 0, sheetImg = null, frameCount = 61;
   const blocked = e => { if (e && e.name === 'NotAllowedError') useFrames(); };
   function useFrames() {
     if (frameMode) return;
@@ -126,20 +132,23 @@
     const src = (a.querySelector('source')?.getAttribute('src') || '').split('?')[0].replace(/wave\.mp4$/, 'wave-frames.webp');
     const sheet = new Image();
     sheet.onload = () => {
-      const count = Math.round((a.duration || 4.0667) * FPS) || 61;
-      const D = count / FPS, F = fadeVideoTime();
-      fcnv = document.createElement('canvas');
-      fcnv.width = FW; fcnv.height = FH; fcnv.className = 'wave-frames';
-      const ctx = fcnv.getContext('2d');
-      const draw = t => {
-        const i = Math.min(count - 1, Math.max(0, Math.floor(t * FPS)));
-        ctx.drawImage(sheet, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, 0, 0, FW, FH);
+      sheetImg = sheet;
+      frameCount = Math.round((a.duration || 4.0667) * FPS) || 61;
+      const D = frameCount / FPS, F = fadeVideoTime();
+      const box = document.createElement('div');
+      box.className = 'wave-frames';
+      const mk = () => { const d = document.createElement('div'); d.style.backgroundImage = `url("${src}")`; box.append(d); return d; };
+      const L1 = mk(), L2 = mk();
+      fcnv = box;
+      const show = (el, t) => {
+        const i = Math.min(frameCount - 1, Math.max(0, Math.floor(t * FPS)));
+        el.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
       };
       const state = read();
       let ramp = !(state && isFinite(state.t));
       vt = ramp ? 0 : resumeTime(state, D);
-      draw(vt);
-      wrap.append(fcnv);
+      show(L1, vt); L2.style.opacity = 0;
+      wrap.append(box);
       [a, b].forEach(v => { v.pause(); v.style.display = 'none'; });
       let last = performance.now(); const t0 = last;
       (function tick(now) {
@@ -152,8 +161,9 @@
         }
         vt += dt * rate;
         if (vt >= D) vt -= D - F;               // loop: the fade below makes it seamless
-        draw(vt);
-        if (vt > D - F) { ctx.globalAlpha = (vt - (D - F)) / F; draw(vt - (D - F)); ctx.globalAlpha = 1; }
+        show(L1, vt);
+        if (vt > D - F) { show(L2, vt - (D - F)); L2.style.opacity = (vt - (D - F)) / F; }
+        else L2.style.opacity = 0;
         requestAnimationFrame(tick);
       })(last);
     };
