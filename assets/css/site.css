@@ -80,8 +80,13 @@ body::after {
   position: absolute; left: 50%; top: 50%;
   width: max(100vw, 100vh * 4 / 3); height: max(100vh, 100vw * 3 / 4);
   transform: translate(-50%, -50%);
-  background-size: 1000% 700%; background-repeat: no-repeat;
+  overflow: hidden;
+}
+.wave .wave-frames img {
+  position: absolute; left: 0; top: 0;
+  width: 1000%; height: 700%; max-width: none;
   image-rendering: pixelated;
+  transform-origin: 0 0;
 }
 .wave video.instant { transition: none; }
 /* Dark vignette over the wave. Higher numbers = darker. */

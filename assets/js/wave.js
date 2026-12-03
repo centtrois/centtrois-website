@@ -137,12 +137,19 @@
       const D = frameCount / FPS, F = fadeVideoTime();
       const box = document.createElement('div');
       box.className = 'wave-frames';
-      const mk = () => { const d = document.createElement('div'); d.style.backgroundImage = `url("${src}")`; box.append(d); return d; };
+      // each layer = a window showing one frame of the sheet (a real <img>, which
+      // night-mode features leave alone, unlike CSS backgrounds)
+      const mk = () => {
+        const d = document.createElement('div');
+        const im = document.createElement('img');
+        im.src = src; im.alt = ''; im.decoding = 'async';
+        d.append(im); box.append(d); return d;
+      };
       const L1 = mk(), L2 = mk();
       fcnv = box;
       const show = (el, t) => {
         const i = Math.min(frameCount - 1, Math.max(0, Math.floor(t * FPS)));
-        el.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
+        el.firstChild.style.transform = `translate(${-(i % COLS) * (100 / COLS)}%, ${-Math.floor(i / COLS) * (100 / ROWS)}%)`;
       };
       const state = read();
       let ramp = !(state && isFinite(state.t));
@@ -151,8 +158,10 @@
       wrap.append(box);
       [a, b].forEach(v => { v.pause(); v.style.display = 'none'; });
       let last = performance.now(); const t0 = last;
-      (function tick(now) {
-        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      // the wave only changes frame ~3x a second, so a light 20/s timer is plenty
+      setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(0.25, (now - last) / 1000); last = now;
         let rate = SPEED;
         if (ramp) {
           const p = Math.min(1, (now - t0) / (RAMP_SECONDS * 1000));
@@ -164,8 +173,7 @@
         show(L1, vt);
         if (vt > D - F) { show(L2, vt - (D - F)); L2.style.opacity = (vt - (D - F)) / F; }
         else L2.style.opacity = 0;
-        requestAnimationFrame(tick);
-      })(last);
+      }, 50);
     };
     sheet.src = src;
   }
