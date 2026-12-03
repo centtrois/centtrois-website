@@ -120,8 +120,23 @@
     if (state && isFinite(state.t)) resume(state); else firstPlay();
     requestAnimationFrame(watch);
   }
+  // iPhones won't even load the video until something asks it to play, so nudge it
+  [a, b].forEach(v => { v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; });
   if (a.readyState >= 1) start();
-  else a.addEventListener('loadedmetadata', start, { once: true });
+  else {
+    a.addEventListener('loadedmetadata', start, { once: true });
+    setRate(a, MIN_RATE);
+    a.play().catch(() => {});
+  }
+
+  // If the phone blocked autoplay (Low Power Mode, Brave, data saver),
+  // start the wave on the first touch / scroll / key instead
+  function unlock() {
+    if (!started && a.readyState >= 1) start();
+    if (active.paused) active.play().catch(() => {});
+    if (!active.paused) ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(ev => removeEventListener(ev, unlock, true));
+  }
+  ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
 
   // Coming back with the browser's back button can restore a frozen page: resync it
   addEventListener('pageshow', e => {
