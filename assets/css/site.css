@@ -659,9 +659,9 @@ a.mat-card { color: inherit; }
 }
 
 /* ── Airheads mats: smaller cards. Desktop 3 across in a narrower column, phones 2 across ── */
-.page-airheads .card-grid { grid-template-columns: repeat(3, 1fr); max-width: 860px; margin: 0 auto; gap: clamp(1rem, 3vw, 2rem); }
+.page-airheads .card-grid { grid-template-columns: repeat(3, 1fr); max-width: 780px; margin: 0 auto; gap: clamp(1.6rem, 4vw, 3rem) clamp(1.4rem, 4vw, 3rem); }
 @media (max-width: 640px) {
-  .page-airheads .card-grid { grid-template-columns: repeat(2, 1fr); gap: .9rem; }
+  .page-airheads .card-grid { grid-template-columns: repeat(2, 1fr); max-width: 88%; gap: 1.8rem 1.3rem; }
   .page-airheads .card .body { padding: .7rem .75rem .8rem; gap: .2rem; }
   .page-airheads .mat-card .body h3 { font-size: 1rem; }
   .page-airheads .card .meta { flex-direction: column; align-items: flex-start; gap: .15rem; padding-top: .4rem; font-size: .78rem; }
