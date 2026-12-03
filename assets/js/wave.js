@@ -90,6 +90,7 @@
 
   // ── Loop crossfade ──
   function watch() {
+    if (frameMode) return;
     const d = active.duration;
     if (d && !fading && !ramping && active.currentTime >= d - fadeVideoTime()) crossfade();
     requestAnimationFrame(watch);
@@ -192,6 +193,19 @@
   }
   // Safety net: if nothing is playing after a moment, switch to the frames
   setTimeout(() => { if (!frameMode && active.paused) useFrames(); }, 2500);
+
+  // Some browsers (Brave on iPhone) play the video but ignore the slow speed,
+  // so it races to the end and goes black. Brave → frames straight away;
+  // anyone else whose video runs too fast → frames too.
+  if (navigator.brave || /Brave/i.test(navigator.userAgent)) useFrames();
+  else {
+    let t1 = null;
+    setTimeout(() => { t1 = active.currentTime; }, 1000);
+    setTimeout(() => {
+      if (frameMode || t1 === null || active.paused) return;
+      if (active.currentTime - t1 > 0.6) useFrames();   // 18% speed should move ~0.36s in 2s
+    }, 3000);
+  }
 
   // If the phone blocked autoplay (Low Power Mode, Brave, data saver),
   // start the wave on the first touch / scroll / key instead
