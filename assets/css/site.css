@@ -73,6 +73,7 @@ body::after {
   transition: opacity var(--fade, 6s) linear;
 }
 .wave video.on { opacity: 1; }
+.wave canvas.wave-frames { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; z-index: 2; }
 .wave video.instant { transition: none; }
 /* Dark vignette over the wave. Higher numbers = darker. */
 .wave::after {

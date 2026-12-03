@@ -39,9 +39,9 @@
   canvas.width = 192; canvas.height = 144;   // clip's native size: frame is ~10 KB
   function save() {
     if (!started) return;
-    const state = { t: active.currentTime, at: Date.now() };
+    const state = { t: frameMode ? vt : active.currentTime, at: Date.now() };
     try {
-      canvas.getContext('2d').drawImage(active, 0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d').drawImage(frameMode ? fcnv : active, 0, 0, canvas.width, canvas.height);
       state.frame = canvas.toDataURL('image/jpeg', 0.8);
     } catch (_) { /* opened as a file on disk: browsers block this, time is still saved */ }
     try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
@@ -67,7 +67,7 @@
     ramping = true;
     showNow(a);                     // same frame as the embedded still: no flash
     setRate(a, MIN_RATE);
-    a.play().catch(() => {});
+    a.play().catch(blocked);
     const t0 = performance.now();
     (function ramp(now) {
       const p = Math.min(1, (now - t0) / (RAMP_SECONDS * 1000));
@@ -83,7 +83,7 @@
     a.currentTime = resumeTime(state, a.duration);
     setRate(a, SPEED);
     a.addEventListener('seeked', () => {
-      a.play().then(() => showNow(a)).catch(() => showNow(a));
+      a.play().then(() => showNow(a)).catch(e => { showNow(a); blocked(e); });
     }, { once: true });
   }
 
@@ -113,6 +113,51 @@
     [active, idle] = [idle, active];
   }
 
+  // ── Fallback: the browser blocked the video (Brave, Low Power Mode, data saver).
+  // Images can't be blocked, so play the same frames from one image ourselves.
+  const FPS = 15, COLS = 10, FW = 192, FH = 144;
+  let frameMode = false, fcnv = null, vt = 0;
+  const blocked = e => { if (e && e.name === 'NotAllowedError') useFrames(); };
+  function useFrames() {
+    if (frameMode) return;
+    frameMode = true; started = true;
+    const src = (a.querySelector('source')?.getAttribute('src') || '').split('?')[0].replace(/wave\.mp4$/, 'wave-frames.webp');
+    const sheet = new Image();
+    sheet.onload = () => {
+      const count = Math.round((a.duration || 4.0667) * FPS) || 61;
+      const D = count / FPS, F = fadeVideoTime();
+      fcnv = document.createElement('canvas');
+      fcnv.width = FW; fcnv.height = FH; fcnv.className = 'wave-frames';
+      const ctx = fcnv.getContext('2d');
+      const draw = t => {
+        const i = Math.min(count - 1, Math.max(0, Math.floor(t * FPS)));
+        ctx.drawImage(sheet, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, 0, 0, FW, FH);
+      };
+      const state = read();
+      let ramp = !(state && isFinite(state.t));
+      vt = ramp ? 0 : resumeTime(state, D);
+      draw(vt);
+      wrap.append(fcnv);
+      [a, b].forEach(v => { v.pause(); v.style.display = 'none'; });
+      let last = performance.now(); const t0 = last;
+      (function tick(now) {
+        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        let rate = SPEED;
+        if (ramp) {
+          const p = Math.min(1, (now - t0) / (RAMP_SECONDS * 1000));
+          rate = MIN_RATE + (SPEED - MIN_RATE) * p * p * (3 - 2 * p);
+          if (p >= 1) ramp = false;
+        }
+        vt += dt * rate;
+        if (vt >= D) vt -= D - F;               // loop: the fade below makes it seamless
+        draw(vt);
+        if (vt > D - F) { ctx.globalAlpha = (vt - (D - F)) / F; draw(vt - (D - F)); ctx.globalAlpha = 1; }
+        requestAnimationFrame(tick);
+      })(last);
+    };
+    sheet.src = src;
+  }
+
   function start() {
     if (started) return;
     started = true;
@@ -126,12 +171,15 @@
   else {
     a.addEventListener('loadedmetadata', start, { once: true });
     setRate(a, MIN_RATE);
-    a.play().catch(() => {});
+    a.play().catch(blocked);
   }
+  // Safety net: if nothing is playing after a moment, switch to the frames
+  setTimeout(() => { if (!frameMode && active.paused) useFrames(); }, 2500);
 
   // If the phone blocked autoplay (Low Power Mode, Brave, data saver),
   // start the wave on the first touch / scroll / key instead
   function unlock() {
+    if (frameMode) return;
     if (!started && a.readyState >= 1) start();
     if (active.paused) active.play().catch(() => {});
     if (!active.paused) ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(ev => removeEventListener(ev, unlock, true));
