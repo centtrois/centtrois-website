@@ -393,8 +393,20 @@ body.viewer-open { overflow: hidden; }
   width: min(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
   background: var(--poster) center / cover;
+  overflow: hidden;
 }
-.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* YouTube's player is made taller than the frame: the video stays exactly in the frame,
+   and YouTube's title bar / "more videos" / logo land in the cropped-off strips */
+.frame iframe { position: absolute; left: 0; top: -120px; width: 100%; height: calc(100% + 240px); border: 0; }
+/* our own cover (thumbnail) over the player while loading or paused, hides YouTube's pause screen */
+.frame::after {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: var(--poster) center / cover;
+  opacity: 1; transition: opacity .35s;
+  pointer-events: none;
+}
+.slide.playing .frame::after { opacity: 0; }
+.slide.paused .frame::after { opacity: 1; filter: brightness(.75); transition: opacity .15s; }
 
 /* Clear layer over the video: catches taps (pause) and lets scroll/swipe work */
 .tap { position: absolute; inset: 0; z-index: 2; cursor: pointer; }

@@ -249,6 +249,7 @@
           const slide = slideAt(i);
           if (e.data === YT.PlayerState.ENDED) return next();
           slide?.classList.toggle('paused', e.data === YT.PlayerState.PAUSED);
+          slide?.classList.toggle('playing', e.data === YT.PlayerState.PLAYING);
         },
         onError: e => console.warn('YouTube player error', e.data),
       },
@@ -261,7 +262,7 @@
       player = null;
     }
     feed.querySelectorAll('.frame').forEach(f => { f.innerHTML = ''; });
-    feed.querySelectorAll('.slide').forEach(s => { s.classList.remove('paused'); s.querySelector('.bar').style.width = '0'; });
+    feed.querySelectorAll('.slide').forEach(s => { s.classList.remove('paused', 'playing'); s.querySelector('.bar').style.width = '0'; });
   }
 
   function go(i) {
