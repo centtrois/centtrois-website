@@ -20,7 +20,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; background: #000; }
+html { scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--text);
