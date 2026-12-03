@@ -626,7 +626,7 @@ a.mat-card { color: inherit; }
 
 /* videos page on phones: smaller centred thumbnails, header = logo + FR only */
 @media (max-width: 560px) {
-  .page-videos .video-grid { max-width: 72%; gap: 2.4rem; }
+  .page-videos .video-grid { max-width: 86%; gap: 2.4rem; }
   .page-videos .video-card h4 { font-size: .9rem; }
   .page-videos .site-header { flex-wrap: nowrap; }
   .page-videos .nav { width: auto; order: 0; }
