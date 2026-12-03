@@ -623,3 +623,12 @@ a.mat-card { color: inherit; }
 .page-airheads main, .page-airheads main *, .page-airheads main ::placeholder { text-transform: lowercase; }
 .page-airheads main input { text-transform: none; }
 .page-airheads .eyebrow, .page-airheads .badge { letter-spacing: .06em; }
+
+/* videos page on phones: smaller centred thumbnails, header = logo + FR only */
+@media (max-width: 560px) {
+  .page-videos .video-grid { max-width: 72%; gap: 2.4rem; }
+  .page-videos .video-card h4 { font-size: .9rem; }
+  .page-videos .site-header { flex-wrap: nowrap; }
+  .page-videos .nav { width: auto; order: 0; }
+  .page-videos .nav a { display: none; }
+}
