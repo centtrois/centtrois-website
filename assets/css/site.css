@@ -648,3 +648,23 @@ a.mat-card { color: inherit; }
   .page-videos .nav { width: auto; order: 0; }
   .page-videos .nav a { display: none; }
 }
+
+/* ── FR button: smaller everywhere ── */
+.lang-toggle { font-size: .68rem; padding: .28rem .55rem; letter-spacing: .06em; }
+
+/* ── Phones: header is always logo left, FR right (one row) ── */
+@media (max-width: 640px) {
+  .site-header { flex-wrap: nowrap; }
+  .nav { width: auto; order: 0; margin-left: auto; justify-content: flex-end; }
+}
+
+/* ── Airheads mats: smaller cards. Desktop 3 across in a narrower column, phones 2 across ── */
+.page-airheads .card-grid { grid-template-columns: repeat(3, 1fr); max-width: 860px; margin: 0 auto; gap: clamp(1rem, 3vw, 2rem); }
+@media (max-width: 640px) {
+  .page-airheads .card-grid { grid-template-columns: repeat(2, 1fr); gap: .9rem; }
+  .page-airheads .card .body { padding: .7rem .75rem .8rem; gap: .2rem; }
+  .page-airheads .mat-card .body h3 { font-size: 1rem; }
+  .page-airheads .card .meta { flex-direction: column; align-items: flex-start; gap: .15rem; padding-top: .4rem; font-size: .78rem; }
+  .page-airheads .badge { top: .55rem; left: .55rem; font-size: .62rem; padding: .22rem .5rem; }
+  .page-airheads .card .media.placeholder::before { font-size: .7rem; }
+}
