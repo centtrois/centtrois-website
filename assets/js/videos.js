@@ -131,7 +131,8 @@
       <div class="slide-video"><div class="frame"></div></div>
       <div class="tap" aria-hidden="true"></div>
       <div class="paused-icon">${ICON.play}</div>
-      <div class="skip-hint" aria-hidden="true"><span class="chev"><i></i><i></i><i></i></span><b>15s</b></div>
+      <div class="skip-hint fwd" aria-hidden="true"><span class="chev"><i></i><i></i><i></i></span><b>15s</b></div>
+      <div class="skip-hint back" aria-hidden="true"><span class="chev"><i></i><i></i><i></i></span><b>15s</b></div>
       <div class="slide-overlay">
         <div class="slide-info">
           <h2 class="slide-title"></h2>
@@ -272,35 +273,38 @@
   }
   const prev = () => index > 0 && go(index - 1);
 
-  // Tap: pause / play. Double-tap the right side: skip ahead 15s.
-  // Left side reacts instantly; right side waits a beat to see if a second tap comes.
+  // Tap: pause / play. Double-tap right: +15s. Double-tap left: -15s.
+  // A single tap waits a beat to see if a second tap is coming.
   const SKIP = 15, DOUBLE_MS = 260;
-  let tapTimer = null, lastTap = 0, skipTotal = 0, skipHideTimer = null;
+  let tapTimer = null, lastTap = 0, lastSide = 0, skipTotal = 0, skipSide = 0, skipHideTimer = null;
   function onTap(e, slide) {
     const r = e.currentTarget.getBoundingClientRect();
-    const right = e.clientX - r.left > r.width / 2;
-    if (!right) { clearTimeout(tapTimer); return togglePlay(); }
+    const side = e.clientX - r.left > r.width / 2 ? 1 : -1;
     const now = Date.now();
-    if (now - lastTap < DOUBLE_MS || skipTotal) {
+    if ((now - lastTap < DOUBLE_MS && side === lastSide) || (skipTotal && side === skipSide)) {
       clearTimeout(tapTimer);
       lastTap = 0;
-      return skipAhead(slide);
+      return skip(slide, side);
     }
-    lastTap = now;
+    clearTimeout(tapTimer);
+    lastTap = now; lastSide = side;
     tapTimer = setTimeout(() => { lastTap = 0; togglePlay(); }, DOUBLE_MS);
   }
-  function skipAhead(slide) {
+  function skip(slide, side) {
     if (!player?.getCurrentTime) return;
     const dur = player.getDuration() || 0;
-    const to = Math.min(player.getCurrentTime() + SKIP, Math.max(dur - 0.5, 0));
+    const to = Math.min(Math.max(player.getCurrentTime() + side * SKIP, 0), Math.max(dur - 0.5, 0));
     player.seekTo(to, true);
     if (player.getPlayerState() === YT.PlayerState.PAUSED) player.playVideo();
+    if (side !== skipSide) skipTotal = 0;
+    skipSide = side;
     skipTotal += SKIP;
-    const hint = slide.querySelector('.skip-hint');
+    slide.querySelectorAll('.skip-hint').forEach(h => h.classList.remove('show'));
+    const hint = slide.querySelector(side > 0 ? '.skip-hint.fwd' : '.skip-hint.back');
     hint.querySelector('b').textContent = skipTotal + 's';
-    hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
+    void hint.offsetWidth; hint.classList.add('show');
     clearTimeout(skipHideTimer);
-    skipHideTimer = setTimeout(() => { skipTotal = 0; hint.classList.remove('show'); }, 700);
+    skipHideTimer = setTimeout(() => { skipTotal = 0; skipSide = 0; hint.classList.remove('show'); }, 700);
   }
 
   function togglePlay() {

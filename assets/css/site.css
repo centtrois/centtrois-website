@@ -424,7 +424,7 @@ body.viewer-open { overflow: hidden; }
 
 /* double-tap right side: skip 15s */
 .skip-hint {
-  position: absolute; z-index: 3; top: 50%; right: 12%;
+  position: absolute; z-index: 3; top: 50%;
   transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; gap: .35rem;
   color: #fff; pointer-events: none; opacity: 0;
@@ -433,7 +433,10 @@ body.viewer-open { overflow: hidden; }
   content: ''; position: absolute; inset: -1.4rem -1.8rem; border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
 }
+.skip-hint.fwd { right: 12%; }
+.skip-hint.back { left: 12%; }
 .skip-hint .chev { display: flex; gap: 2px; }
+.skip-hint.back .chev { flex-direction: row-reverse; transform: scaleX(-1); }
 .skip-hint .chev i { width: 0; height: 0; border-left: 11px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; opacity: .25; }
 .skip-hint b { font-size: .85rem; font-weight: 500; letter-spacing: .04em; position: relative; }
 .skip-hint.show { animation: skip-fade .7s ease-out forwards; }
