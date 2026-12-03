@@ -17,7 +17,7 @@
       const cover = m.photos[0];
       card.innerHTML = `
         <div class="media ${cover ? '' : 'placeholder'}">
-          <span class="badge ${st}">${matStatusLabel(m)}</span>
+          ${st === 'available' ? '' : `<span class="badge ${st}">${matStatusLabel(m)}</span>`}
           ${cover ? '<img loading="lazy" alt="">' : ''}
         </div>
         <div class="body">

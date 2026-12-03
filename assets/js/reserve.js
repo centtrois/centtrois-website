@@ -29,7 +29,7 @@
     const card = `
       <div class="reserve-mat">
         <div class="gallery-main ${photo ? '' : 'placeholder'}">
-          <span class="badge ${st}">${matStatusLabel(m)}</span>
+          ${st === 'available' ? '' : `<span class="badge ${st}">${matStatusLabel(m)}</span>`}
           ${photo ? `<img src="${photo}" alt="Airheads ${matTitle(m)}">` : `<span class="ph-label">${t('photos coming soon', 'photos à venir')}</span>`}
         </div>
         <div class="reserve-mat-meta">

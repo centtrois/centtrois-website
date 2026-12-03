@@ -45,7 +45,7 @@
       <div class="mat-layout">
         <div class="gallery">
           <div class="gallery-main ${photos.length ? '' : 'placeholder'}">
-            <span class="badge ${st}">${matStatusLabel(m)}</span>
+            ${st === 'available' ? '' : `<span class="badge ${st}">${matStatusLabel(m)}</span>`}
             ${photos.length ? `<img src="${photos[0]}" alt="Airheads ${matTitle(m)}">` : `<span class="ph-label">${t('photos coming soon', 'photos à venir')}</span>`}
           </div>
           ${photos.length > 1 ? `<div class="thumbs">${photos.map((p, i) => `<button class="thumb${i ? '' : ' on'}" data-src="${p}"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}
