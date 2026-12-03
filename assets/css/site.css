@@ -5,6 +5,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap');
 
 :root {
+  color-scheme: dark;
   --bg: #0d0a09;          /* page background */
   --bg-raised: #17110f;   /* cards, panels */
   --line: #2a201c;        /* borders */
