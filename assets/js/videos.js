@@ -147,7 +147,7 @@
           </div>
         </div>
       </div>
-      <div class="progress"><div class="bar"></div></div>`;
+      <div class="progress" role="slider" aria-label="seek"><div class="track"><div class="bar"><span class="knob"></span></div></div><span class="scrub-time"></span></div>`;
 
     const watch = `https://www.youtube.com/watch?v=${v.id}`;
     el.querySelector('.slide-title').textContent = v.title;
@@ -155,11 +155,7 @@
     el.querySelector('.comment').href = watch;
     el.querySelector('.share').addEventListener('click', e => share(v, e.currentTarget));
     el.querySelector('.tap').addEventListener('click', e => onTap(e, el));
-    el.querySelector('.progress').addEventListener('click', e => {
-      if (!player?.getDuration) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      player.seekTo(((e.clientX - r.left) / r.width) * player.getDuration(), true);
-    });
+    setupScrub(el);
 
     const capText = el.querySelector('.caption-text');
     if (v.desc) capText.innerHTML = linkify(v.desc);
@@ -323,9 +319,41 @@
     updateMuteBtn();
   });
 
+  // Slider: drag (or tap) the bar at the bottom to move through the video
+  const fmt = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  let scrubbing = false;
+  function setupScrub(slide) {
+    const bar = slide.querySelector('.progress');
+    const fill = slide.querySelector('.bar');
+    const label = slide.querySelector('.scrub-time');
+    let frac = 0;
+    const at = e => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+    const show = () => {
+      fill.style.width = frac * 100 + '%';
+      const d = player?.getDuration?.() || 0;
+      label.textContent = d ? `${fmt(frac * d)} / ${fmt(d)}` : '';
+      label.style.left = Math.min(90, Math.max(10, frac * 100)) + '%';
+    };
+    bar.addEventListener('pointerdown', e => {
+      if (!player?.getDuration) return;
+      e.preventDefault(); e.stopPropagation();
+      bar.setPointerCapture(e.pointerId);
+      scrubbing = true; slide.classList.add('scrubbing');
+      frac = at(e); show();
+    });
+    bar.addEventListener('pointermove', e => { if (scrubbing) { frac = at(e); show(); } });
+    const end = () => {
+      if (!scrubbing) return;
+      scrubbing = false; slide.classList.remove('scrubbing');
+      player?.seekTo(frac * (player.getDuration() || 0), true);
+    };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+  }
+
   // Progress bar
   setInterval(() => {
-    if (!player?.getDuration || viewer.hidden) return;
+    if (!player?.getDuration || viewer.hidden || scrubbing) return;
     const d = player.getDuration();
     if (d) slideAt(index).querySelector('.bar').style.width = `${(player.getCurrentTime() / d) * 100}%`;
   }, 250);
