@@ -530,6 +530,28 @@ body.viewer-open { overflow: hidden; }
 .viewer-btn svg[stroke] { fill: none; stroke: #fff; }
 .viewer-nav { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: .6rem; z-index: 6; }
 
+/* "scroll for more" hint: bouncing arrows + label, fades out once they scroll */
+.scroll-hint {
+  position: absolute; left: 50%; top: 68%; z-index: 6;
+  transform: translate(-50%, 10px);
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  padding: .75rem 1.1rem .65rem; border-radius: 999px;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font-size: .8rem; font-weight: 500; letter-spacing: .06em; white-space: nowrap;
+  pointer-events: none;
+  opacity: 0; transition: opacity .5s, transform .5s;
+}
+.scroll-hint.show { opacity: 1; transform: translate(-50%, 0); transition-delay: .6s; }
+.scroll-hint-arrows { display: flex; flex-direction: column; align-items: center; animation: hint-bob 1.6s ease-in-out infinite; }
+.scroll-hint-arrows i { width: 14px; height: 14px; border-left: 2px solid #fff; border-top: 2px solid #fff; transform: rotate(45deg); margin-bottom: -6px; }
+.scroll-hint-arrows i:nth-child(2) { opacity: .45; }
+@keyframes hint-bob { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-6px); } }
+
+/* peek: the whole feed nudges up so the top of the next video shows, then settles back */
+.feed.peek .slide { animation: feed-peek 1.4s cubic-bezier(.45,0,.25,1); }
+@keyframes feed-peek { 0%, 100% { transform: none; } 40%, 55% { transform: translateY(-14vh); } }
+
 @media (max-width: 640px) {
   .viewer-nav { display: none; }            /* swipe on phones */
   .slide-overlay { padding-right: .8rem; }

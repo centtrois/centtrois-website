@@ -205,8 +205,40 @@
     return ytApi;
   }
 
+  // ── "Scroll for more" hint ──
+  // Shows when the player opens, with a little peek of the next video.
+  // Disappears for good once someone moves to another video themselves.
+  const HINT_KEY = 'centtrois-scrolled';
+  const hint = $('scroll-hint');
+  const hintText = hint.querySelector('.scroll-hint-text');
+  const touch = matchMedia('(hover: none)').matches;
+  if (touch) { hintText.dataset.en = 'swipe up for more'; hintText.dataset.fr = 'glissez vers le haut'; }
+  let hintTimers = [];
+  let autoAdvance = false;
+  const learned = () => { try { return localStorage.getItem(HINT_KEY) === '1'; } catch (_) { return false; } };
+  function peek() {
+    feed.classList.remove('peek');
+    void feed.offsetWidth;
+    feed.classList.add('peek');
+  }
+  function showHint() {
+    hideHint();
+    if (learned() || (videos.length < 2 && !nextPageToken)) return;
+    hintText.textContent = hintText.dataset[getLang()] ?? hintText.dataset.en;
+    hint.classList.add('show');
+    hintTimers = [setTimeout(peek, 1600), setTimeout(peek, 7000)];
+  }
+  function hideHint(remember) {
+    hintTimers.forEach(clearTimeout);
+    hint.classList.remove('show');
+    feed.classList.remove('peek');
+    if (remember) try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {}
+  }
+
   async function activate(i) {
     if (i === index && player) return;
+    if (index !== -1 && i !== index) hideHint(!autoAdvance); // moved on: they get it now
+    autoAdvance = false;
     const token = ++activateToken;
     destroyPlayer();
     index = i;
@@ -245,7 +277,7 @@
         },
         onStateChange: e => {
           const slide = slideAt(i);
-          if (e.data === YT.PlayerState.ENDED) return next();
+          if (e.data === YT.PlayerState.ENDED) { autoAdvance = true; return next(); }
           slide?.classList.toggle('paused', e.data === YT.PlayerState.PAUSED);
           slide?.classList.toggle('playing', e.data === YT.PlayerState.PLAYING);
         },
@@ -379,10 +411,12 @@
     index = -1;
     slideAt(i).scrollIntoView({ behavior: 'instant', block: 'start' });
     activate(i);
+    showHint();
   }
 
   function closeViewer() {
     activateToken++;
+    hideHint();
     destroyPlayer();
     index = -1;
     viewer.hidden = true;
