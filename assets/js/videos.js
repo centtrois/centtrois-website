@@ -206,7 +206,7 @@
   }
 
   // ── "Scroll for more" hint ──
-  // Shows when the player opens, with a little peek of the next video.
+  // Shows for 3s when the player opens, with a little peek of the next video.
   // Disappears for good once someone moves to another video themselves.
   const HINT_KEY = 'centtrois-scrolled';
   const hint = $('scroll-hint');
@@ -226,7 +226,8 @@
     if (learned() || (videos.length < 2 && !nextPageToken)) return;
     hintText.textContent = hintText.dataset[getLang()] ?? hintText.dataset.en;
     hint.classList.add('show');
-    hintTimers = [setTimeout(peek, 1600), setTimeout(peek, 7000)];
+    // fades in at 0.6s, peeks at 1.6s, gone after 3s on screen
+    hintTimers = [setTimeout(peek, 1600), setTimeout(() => hideHint(), 3600)];
   }
   function hideHint(remember) {
     hintTimers.forEach(clearTimeout);
